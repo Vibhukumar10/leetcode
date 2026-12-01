@@ -1,37 +1,64 @@
 class Solution {
 public:
-    void dfs(int s,vector<int> &vis,vector<int> adj[]) {
-        vis[s]=1;
-        
-        for(int v:adj[s]) {
-            if(!vis[v]) {
-                dfs(v,vis,adj);
-                vis[v]=1;
-            }
+    vector<int> parent;
+    vector<int> rank;
+
+    int find(int i) {
+        if(parent[i]==i) {
+            return i;
+        }
+
+        return parent[i]=find(parent[i]);
+    }
+
+    void Union(int x,int y) {
+        int x_parent=find(x);
+        int y_parent=find(y);
+
+        if(x_parent==y_parent) return;
+
+        if(rank[x_parent]>rank[y_parent]) {
+            parent[y_parent]=x_parent;
+        } else if(rank[x_parent]<rank[y_parent]) {
+            parent[x_parent]=y_parent;
+        } else {
+            parent[x_parent]=y_parent;
+            rank[y_parent]++;
         }
     }
-    
+
     int makeConnected(int n, vector<vector<int>>& connections) {
-        if(connections.size() < n-1) {
+        if(n-1>connections.size()) {
             return -1;
         }
-        
-        vector<int> adj[n];
-        
-        for(int i=0;i<connections.size();i++) {
-            adj[connections[i][0]].push_back(connections[i][1]);
-            adj[connections[i][1]].push_back(connections[i][0]);
-        }
-        
-        vector<int> vis(n,0);
-        int count=0;
+
+        parent.resize(n);
+        rank.resize(n,1);
+
         for(int i=0;i<n;i++) {
-            if(!vis[i]) {
-                count++;
-                dfs(i,vis,adj);
+            parent[i]=i;
+        }
+
+        unordered_map<int,vector<int>> adj;
+
+        for(vector<int> &vec:connections) {
+            adj[vec[0]].push_back(vec[1]);
+            adj[vec[1]].push_back(vec[0]);
+        }
+
+        int comp=n;
+        for(int u=0;u<n;u++) {
+            for(int &v:adj[u]) {
+                int parent_u=find(u);
+                int parent_v=find(v);
+
+                if(parent_u!=parent_v) {
+                    comp--;
+                    Union(u,v);
+                }
             }
         }
-        
-        return count-1;
+
+        return comp-1;
     }
 };
