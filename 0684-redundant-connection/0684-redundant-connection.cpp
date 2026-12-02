@@ -1,36 +1,54 @@
 class Solution {
 public:
+    vector<int> parent, rank;
+
+    int find(int x) {
+        if(parent[x]==x) {
+            return x;
+        }
+        
+        return parent[x]=find(parent[x]);
+    }
+
+    void Union(int x,int y) {
+        int parent_x=find(x);
+        int parent_y=find(y);
+        
+        if(parent_x==parent_y) {
+            return;
+        }
+        
+        if(rank[parent_x]>rank[parent_y]) {
+            parent[parent_y]=parent_x;
+        } else if(rank[parent_x]<rank[parent_y]) {
+            parent[parent_x]=parent_y;
+        } else {
+            parent[parent_x]=parent_y;
+            rank[parent_y]++;
+        }
+    }
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
-        int n = edges.size();
-        vector<int> indegree(n + 1, 0);
-        vector<vector<int>> adj(n + 1);
-        for (auto& edge : edges) {
-            int u = edge[0], v = edge[1];
-            adj[u].push_back(v);
-            adj[v].push_back(u);
-            indegree[u]++;
-            indegree[v]++;
+        int n=edges.size();
+
+        parent.resize(n+1);
+        rank.resize(n+1,0);
+        
+        for(int i=1;i<=n;i++) {
+            parent[i]=i;
         }
 
-        queue<int> q;
-        for (int i = 1; i <= n; i++) {
-            if (indegree[i] == 1) q.push(i);
-        }
+        vector<int> res;
+        for(vector<int> &edge:edges) {
+            int u=edge[0];
+            int v=edge[1];
 
-        while (!q.empty()) {
-            int node = q.front(); q.pop();
-            indegree[node]--;
-            for (int nei : adj[node]) {
-                indegree[nei]--;
-                if (indegree[nei] == 1) q.push(nei);
+            if(find(u)==find(v)) {
+                res={u,v};
+            } else {
+                Union(u,v);
             }
         }
 
-        for (int i = edges.size() - 1; i >= 0; i--) {
-            int u = edges[i][0], v = edges[i][1];
-            if (indegree[u] > 1 && indegree[v] > 1)
-                return {u, v};
-        }
-        return {};
+        return res;
     }
 };
