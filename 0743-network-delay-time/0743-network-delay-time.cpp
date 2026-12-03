@@ -14,14 +14,14 @@ public:
         pq.push({0,k});
 
         while(!pq.empty()) {
-            auto [wt,node]=pq.top();
+            auto [d,u]=pq.top();
             pq.pop();
 
-            for(auto &edge:adj[node]) {
-                auto [neigh,d]=edge;
-                if(wt+d<dist[neigh]) {
-                    dist[neigh]=wt+d;
-                    pq.push({dist[neigh],neigh});
+            for(auto &edge:adj[u]) {
+                auto [v,w]=edge;
+                if(d+w<dist[v]) {
+                    dist[v]=w+d;
+                    pq.push({dist[v],v});
                 }
             }
         }
