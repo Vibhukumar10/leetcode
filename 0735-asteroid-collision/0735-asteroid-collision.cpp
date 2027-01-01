@@ -6,17 +6,17 @@ public:
         for(int &a:asteroids) {
             bool alive=true;
 
-            while(!st.empty() && st.back()>0 && a<0) {
+            while(!st.empty() && st.back()>0 && a<0 && alive) {
                 int sum=st.back()+a;
                 if(sum==0) {
                     st.pop_back();
                     alive=false;
-                    break;
+                    // break;
                 } else if(sum<0) {
                     st.pop_back();
                 } else {
                     alive=false;
-                    break;
+                    // break;
                 }
             }
 
