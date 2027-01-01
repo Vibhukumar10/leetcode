@@ -1,19 +1,19 @@
 class Solution {
 public:
     vector<int> asteroidCollision(vector<int>& asteroids) {
-        stack<int> st;
+        vector<int> st;
 
         for(int &a:asteroids) {
             bool alive=true;
 
-            while(!st.empty() && st.top()>0 && a<0) {
-                int sum=st.top()+a;
+            while(!st.empty() && st.back()>0 && a<0) {
+                int sum=st.back()+a;
                 if(sum==0) {
-                    st.pop();
+                    st.pop_back();
                     alive=false;
                     break;
                 } else if(sum<0) {
-                    st.pop();
+                    st.pop_back();
                 } else {
                     alive=false;
                     break;
@@ -21,19 +21,19 @@ public:
             }
 
             if(alive) {
-                st.push(a);
+                st.push_back(a);
             }
         }
 
-        vector<int> res;
+        // vector<int> res;
 
-        while(!st.empty()) {
-            res.push_back(st.top());
-            st.pop();
-        }
+        // while(!st.empty()) {
+        //     res.push_back(st.top());
+        //     st.pop();
+        // }
 
-        reverse(res.begin(),res.end());
+        // reverse(res.begin(),res.end());
 
-        return res;
+        return st;
     }
 };
